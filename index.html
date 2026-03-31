@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>منصة الأقسام</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+  <style>
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:'Tajawal',sans-serif;
+      background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+      min-height:100vh;
+      color:#222;
+    }
+
+    .hidden{display:none !important;}
+
+    .page{
+      min-height:100vh;
+      width:100%;
+    }
+
+    .select-page{
+      padding:50px 20px;
+      text-align:center;
+      color:#fff;
+    }
+    .select-page h1{
+      margin:0 0 12px;
+      font-size:34px;
+    }
+    .select-page p{
+      margin:0 0 30px;
+      opacity:.95;
+      font-size:18px;
+    }
+    .dept-grid{
+      max-width:1100px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+      gap:18px;
+    }
+    .dept-card{
+      background:#fff;
+      border-radius:18px;
+      padding:24px 18px;
+      cursor:pointer;
+      box-shadow:0 10px 30px rgba(0,0,0,.12);
+      transition:.25s;
+      border:2px solid transparent;
+    }
+    .dept-card:hover{
+      transform:translateY(-4px);
+      border-color:#764ba2;
+    }
+    .dept-card i{
+      font-size:30px;
+      color:#764ba2;
+      margin-bottom:10px;
+      display:block;
+    }
+    .dept-card h3{
+      margin:8px 0 6px;
+      font-size:18px;
+      color:#222;
+    }
+    .dept-card span{
+      color:#666;
+      font-size:13px;
+    }
+
+    .platform-page{
+      background:#f5f7fb;
+      min-height:100vh;
+    }
+
+    .topbar{
+      background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+      color:#fff;
+      padding:18px 16px 24px;
+      box-shadow:0 4px 20px rgba(0,0,0,.12);
+      position:sticky;
+      top:0;
+      z-index:50;
+    }
+    .topbar-inner{
+      max-width:1200px;
+      margin:0 auto;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .title-wrap h2{
+      margin:0;
+      font-size:24px;
+    }
+    .title-wrap p{
+      margin:6px 0 0;
+      opacity:.92;
+      font-size:14px;
+    }
+    .top-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      border:none;
+      cursor:pointer;
+      border-radius:12px;
+      padding:10px 14px;
+      font-weight:700;
+      font-family:inherit;
+      transition:.2s;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn-light{background:#fff;color:#764ba2}
+    .btn-dark{background:#1f2937;color:#fff}
+    .btn-green{background:#10b981;color:#fff}
+    .btn-red{background:#dc2626;color:#fff}
+    .btn-purple{background:#764ba2;color:#fff}
+
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+      padding:22px 16px 50px;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+      gap:14px;
+      margin-top:-18px;
+    }
+    .stat-card{
+      background:#fff;
+      border-radius:18px;
+      padding:18px;
+      text-align:center;
+      box-shadow:0 8px 26px rgba(0,0,0,.08);
+    }
+    .stat-card h3{
+      margin:0;
+      font-size:34px;
+      color:#764ba2;
+    }
+    .stat-card p{
+      margin:6px 0 0;
+      color:#666;
+      font-size:14px;
+    }
+
+    .section{
+      margin-top:26px;
+      background:#fff;
+      border-radius:20px;
+      padding:18px;
+      box-shadow:0 8px 26px rgba(0,0,0,.08);
+    }
+    .section-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+    .section-header h3{
+      margin:0;
+      color:#764ba2;
+      font-size:22px;
+    }
+    .badge{
+      padding:6px 12px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+    }
+    .badge.ok{background:#d1fae5;color:#047857}
+    .badge.no{background:#fee2e2;color:#b91c1c}
+
+    .series-box{
+      background:#f8fafc;
+      border:1px dashed #cbd5e1;
+      border-radius:16px;
+      padding:16px;
+      text-align:center;
+    }
+    .series-box.has{
+      background:#f0fdf4;
+      border-color:#86efac;
+    }
+    .series-box i{
+      font-size:34px;
+      color:#dc2626;
+      margin-bottom:8px;
+      display:block;
+    }
+
+    .courses-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+      gap:16px;
+    }
+    .course-card{
+      background:#fff;
+      border-radius:18px;
+      box-shadow:0 8px 24px rgba(0,0,0,.08);
+      overflow:hidden;
+      border:1px solid #eef2ff;
+    }
+    .course-head{
+      background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+      color:#fff;
+      padding:16px;
+    }
+    .course-head h4{
+      margin:0 0 6px;
+      font-size:18px;
+    }
+    .course-head p{
+      margin:0;
+      opacity:.92;
+      font-size:13px;
+    }
+    .course-body{
+      padding:14px;
+    }
+    .file-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10px;
+      padding:10px 12px;
+      background:#f8fafc;
+      border-radius:12px;
+      margin-bottom:8px;
+      font-size:14px;
+    }
+    .file-item .meta small{
+      display:block;
+      color:#666;
+      margin-top:4px;
+    }
+    .mini-btn{
+      border:none;
+      cursor:pointer;
+      border-radius:10px;
+      padding:8px 12px;
+      font-size:12px;
+      font-weight:700;
+      font-family:inherit;
+    }
+    .mini-btn.open{background:#764ba2;color:#fff}
+    .mini-btn.del{background:#dc2626;color:#fff}
+    .mini-btn.add{background:#10b981;color:#fff;width:100%;margin-top:10px}
+
+    .admin-panel{
+      display:none;
+      position:fixed;
+      left:16px;
+      top:74px;
+      z-index:70;
+      width:280px;
+      max-width:calc(100vw - 32px);
+      background:#fff;
+      border-radius:18px;
+      box-shadow:0 18px 50px rgba(0,0,0,.2);
+      border:2px solid #764ba2;
+      overflow:hidden;
+    }
+    .admin-panel.active{display:block}
+    .admin-panel .head{
+      background:#764ba2;
+      color:#fff;
+      padding:12px 14px;
+      font-weight:800;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .admin-panel .body{
+      padding:12px;
+      display:grid;
+      gap:8px;
+    }
+    .admin-panel .body .btn{
+      width:100%;
+      text-align:right;
+    }
+
+    .status{
+      position:fixed;
+      right:16px;
+      top:16px;
+      z-index:80;
+      background:#fff;
+      border-radius:999px;
+      padding:8px 14px;
+      box-shadow:0 8px 20px rgba(0,0,0,.12);
+      font-size:13px;
+      font-weight:800;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .status.ok{color:#047857}
+    .status.sync{color:#b45309}
+    .status.err{color:#b91c1c}
+
+    .modal{
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.62);
+      z-index:100;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+    }
+    .modal.active{display:flex}
+    .modal-box{
+      width:100%;
+      max-width:520px;
+      background:#fff;
+      border-radius:22px;
+      padding:20px;
+      box-shadow:0 20px 60px rgba(0,0,0,.25);
+      max-height:85vh;
+      overflow:auto;
+    }
+    .modal-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:14px;
+    }
+    .modal-head h3{
+      margin:0;
+      color:#764ba2;
+    }
+    .close{
+      border:none;
+      width:38px;
+      height:38px;
+      border-radius:50%;
+      cursor:pointer;
+      background:#fee2e2;
+      color:#b91c1c;
+      font-size:18px;
+    }
+    .input, .select, .textarea{
+      width:100%;
+      padding:12px 14px;
+      border:2px solid #e5e7eb;
+      border-radius:12px;
+      font-family:inherit;
+      font-size:14px;
+      margin-bottom:12px;
+      outline:none;
+    }
+    .textarea{min-height:90px;resize:vertical}
+
+    .tabs{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    .tab{
+      border:none;
+      cursor:pointer;
+      padding:10px 14px;
+      border-radius:12px;
+      background:#f3f4f6;
+      font-weight:800;
+      font-family:inherit;
+    }
+    .tab.active{background:#764ba2;color:#fff}
+    .file-upload{
+      border:2px dashed #764ba2;
+      border-radius:16px;
+      padding:18px;
+      text-align:center;
+      background:#faf5ff;
+      cursor:pointer;
+      margin-bottom:12px;
+    }
+
+    @media (max-width:700px){
+      .select-page h1{font-size:28px}
+      .title-wrap h2{font-size:20px}
+      .courses-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+  <header style="background: linear-gradient(135deg,#667eea,#764ba2); color:white; padding:30px; text-align:center; margin-bottom:20px;">
+      <h1 style="margin:0;font-size:28px" id="platformTitle">منصة أحمد صالح جدير</h1>
+      <p style="opacity:0.9;margin-top:10px" id="deptName">جاري التحميل...</p>
+  </header>
+
+  <div class="status sync" id="syncStatus">
+    <i class="fas fa-cloud"></i>
+    <span id="syncText">جاري التحميل...</span>
+  </div>
+
+  <div class="page select-page" id="selectPage">
+    <h1>اختار قسمك</h1>
+    <p>بعد الاختيار تفتح لك نفس المنصة الخاصة بالقسم</p>
+
+    <div class="dept-grid">
+      <div class="dept-card" onclick="enterDept('general')">
+        <i class="fas fa-layer-group"></i>
+        <h3>القسم العام</h3>
+        <span>مواد عامة وأساسية</span>
+      </div>
+      <div class="dept-card" onclick="enterDept('chemical')">
+        <i class="fas fa-flask"></i>
+        <h3>الهندسة الكيميائية</h3>
+        <span>مواد القسم الكيميائي</span>
+      </div>
+      <div class="dept-card" onclick="enterDept('petroleum')">
+        <i class="fas fa-oil-can"></i>
+        <h3>الهندسة النفطية</h3>
+        <span>مواد النفط والغاز</span>
+      </div>
+      <div class="dept-card" onclick="enterDept('geo')">
+        <i class="fas fa-mountain"></i>
+        <h3>الجيولوجيا والجيوفيزياء</h3>
+        <span>مواد التراكيب والطبقات</span>
+      </div>
+      <div class="dept-card" onclick="enterDept('materials')">
+        <i class="fas fa-cubes"></i>
+        <h3>هندسة المواد والمعادن</h3>
+        <span>المواد والمعدنات</span>
+      </div>
+      <div class="dept-card" onclick="enterDept('environment')">
+        <i class="fas fa-leaf"></i>
+        <h3>هندسة البيئة</h3>
+        <span>المياه، الهواء، التلوث</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page platform-page hidden" id="platformPage">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="title-wrap">
+          <h2 id="deptTitle">المنصة</h2>
+          <p id="deptSub">—</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn-light" onclick="backToSelect()"><i class="fas fa-arrow-right"></i> تغيير القسم</button>
+          <button class="btn btn-dark" onclick="toggleAdminPanel()"><i class="fas fa-user-shield"></i> الأدمن</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="stats">
+        <div class="stat-card"><h3 id="statCourses">0</h3><p>مادة دراسية</p></div>
+        <div class="stat-card"><h3 id="statFiles">0</h3><p>ملف / رابط</p></div>
+        <div class="stat-card"><h3 id="statSeries">0</h3><p>سلسلة القسم</p></div>
+        <div class="stat-card"><h3 id="statViews">0</h3><p>زيارة</p></div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h3><i class="fas fa-book-open"></i> سلسلة مواد القسم</h3>
+          <span class="badge no" id="seriesBadge">غير متوفر</span>
+        </div>
+        <div class="series-box" id="seriesBox">
+          <i class="fas fa-file-pdf"></i>
+          <div id="seriesContent">لا يوجد ملف سلسلة بعد</div>
+        </div>
+        <div id="adminSeriesControls" class="hidden" style="margin-top:12px;">
+          <button class="btn btn-purple" style="width:100%" onclick="openSeriesModal()">
+            <i class="fas fa-upload"></i> تحديث / رفع السلسلة
+          </button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h3><i class="fas fa-graduation-cap"></i> المواد الدراسية</h3>
+          <span class="badge ok">محتوى القسم</span>
+        </div>
+        <div id="coursesGrid" class="courses-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-panel" id="adminPanel">
+    <div class="head">
+      <span>لوحة التحكم</span>
+      <button class="close" onclick="toggleAdminPanel()" style="width:30px;height:30px;border-radius:8px;">×</button>
+    </div>
+    <div class="body">
+      <button class="btn btn-green" onclick="loginAdmin()"><i class="fas fa-right-to-bracket"></i> دخول المشرف</button>
+      <button class="btn btn-purple" onclick="openCourseModal()"><i class="fas fa-plus"></i> إضافة مادة</button>
+      <button class="btn btn-dark" onclick="openManageModal()"><i class="fas fa-list"></i> إدارة المواد</button>
+      <button class="btn btn-red" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> خروج</button>
+    </div>
+  </div>
+
+  <div class="modal" id="loginModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>تسجيل دخول المشرف</h3>
+        <button class="close" onclick="closeModal('loginModal')">×</button>
+      </div>
+      <input class="input" id="adminPass" type="password" placeholder="كلمة المرور">
+      <button class="btn btn-purple" style="width:100%" onclick="doLogin()">دخول</button>
+      <p style="color:#b91c1c;margin-top:10px;display:none" id="loginError">بيانات غير صحيحة</p>
+    </div>
+  </div>
+
+  <div class="modal" id="courseModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="courseModalTitle">إضافة مادة</h3>
+        <button class="close" onclick="closeModal('courseModal')">×</button>
+      </div>
+      <input type="hidden" id="editCourseId">
+      <input class="input" id="cNameAr" placeholder="اسم المادة بالعربي">
+      <input class="input" id="cNameEn" placeholder="اسم المادة بالإنجليزي">
+      <input class="input" id="cCode" placeholder="كود المادة">
+      <select class="select" id="cLevel">
+        <option>المستوى الأول</option>
+        <option>المستوى الثاني</option>
+        <option>المستوى الثالث</option>
+        <option>المستوى الرابع</option>
+        <option>المستوى الخامس</option>
+      </select>
+      <button class="btn btn-purple" style="width:100%" onclick="saveCourse()">حفظ المادة</button>
+    </div>
+  </div>
+
+  <div class="modal" id="fileModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>إضافة ملف / رابط</h3>
+        <button class="close" onclick="closeModal('fileModal')">×</button>
+      </div>
+      <input type="hidden" id="fileCourseId">
+      <div class="tabs">
+        <button class="tab active" id="tabPdf" onclick="setFileType('pdf')">PDF</button>
+        <button class="tab" id="tabImage" onclick="setFileType('image')">صورة</button>
+        <button class="tab" id="tabLink" onclick="setFileType('link')">رابط</button>
+      </div>
+
+      <input class="input" id="fTitle" placeholder="عنوان المحتوى">
+      <input class="input" id="fDesc" placeholder="وصف مختصر (اختياري)">
+
+      <div class="file-upload" id="uploadSection" onclick="document.getElementById('fileInput').click()">
+        <i class="fas fa-cloud-upload-alt fa-2x"></i>
+        <p>اضغط لاختيار الملف</p>
+        <small id="fileName">لم يتم اختيار ملف</small>
+        <input type="file" id="fileInput" style="display:none" onchange="onFileSelect(this)">
+      </div>
+
+      <div id="linkSection" class="hidden">
+        <input class="input" id="fLink" placeholder="https://...">
+      </div>
+
+      <button class="btn btn-purple" style="width:100%" onclick="saveFile()">حفظ المحتوى</button>
+    </div>
+  </div>
+
+  <div class="modal" id="seriesModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>تحديث سلسلة القسم</h3>
+        <button class="close" onclick="closeModal('seriesModal')">×</button>
+      </div>
+      <div class="file-upload" onclick="document.getElementById('seriesInput').click()">
+        <i class="fas fa-file-pdf fa-2x"></i>
+        <p>اختر ملف PDF للسلسلة</p>
+        <small id="seriesFileName">الحد الأقصى 10 ميجابايت</small>
+        <input type="file" id="seriesInput" style="display:none" accept=".pdf" onchange="onSeriesSelect(this)">
+      </div>
+      <button class="btn btn-purple" style="width:100%" onclick="closeModal('seriesModal')">إغلاق</button>
+    </div>
+  </div>
+
+  <div class="modal" id="manageModal">
+    <div class="modal-box" style="max-width:700px">
+      <div class="modal-head">
+        <h3>إدارة المواد</h3>
+        <button class="close" onclick="closeModal('manageModal')">×</button>
+      </div>
+      <div id="manageContent"></div>
+    </div>
+  </div>
+
+  <footer style="background:#1f2937; color:white; text-align:center; padding:20px; margin-top:50px;">
+      ©️ 2024 أحمد صالح جدير | جامعة الزاوية
+  </footer>
+
+<script>
+/* ========= Supabase Configuration ========= */
+const SUPABASE_URL = 'https://cfvjeypilbnnalsguufq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_rLZgPWZRuE6o4Ska0kvvpA_bff8kwGJ';
+let supabaseClient = null;
+
+try {
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+} catch (e) {
+  console.warn('Supabase client failed:', e);
+}
+
+/* ========= إعدادات ========= */
+const ADMIN_PASS = '12345'; // غيّرها كما تريد
+let currentDept = null;
+let isAdmin = localStorage.getItem('adminLogged') === 'yes';
+let fileType = 'pdf';
+let selectedFile = null;
+let seriesFile = null;
+let courses = [];
+
+/* ========= بيانات احتياطية ========= */
+const fallbackData = {
+  chemical: [
+    { id: 1, department:'chemical', name_ar:'مقدمة الهندسة الكيميائية', name_en:'Intro to Chemical Eng', code:'CHE101', level:'المستوى الأول', files:[] },
+    { id: 2, department:'chemical', name_ar:'كيمياء فيزيائية', name_en:'Physical Chemistry', code:'CHE103', level:'المستوى الأول', files:[] }
+  ],
+  petroleum: [
+    { id: 11, department:'petroleum', name_ar:'مبادئ هندسة النفط', name_en:'Petroleum Basics', code:'PET101', level:'المستوى الأول', files:[] }
+  ],
+  general: [
+    { id: 21, department:'general', name_ar:'رياضيات عامة', name_en:'General Math', code:'GEN101', level:'المستوى الأول', files:[] }
+  ],
+  geo: [],
+  materials: [],
+  environment: []
+};
+
+const deptNames = {
+  general: 'القسم العام',
+  chemical: 'الهندسة الكيميائية',
+  petroleum: 'الهندسة النفطية',
+  geo: 'الجيولوجيا والجيوفيزياء والبتروفيزياء',
+  materials: 'هندسة المواد والمعادن',
+  environment: 'هندسة البيئة'
+};
+
+const deptSubs = {
+  general: 'بوابة المواد العامة',
+  chemical: 'بوابة طلاب الهندسة الكيميائية',
+  petroleum: 'بوابة طلاب الهندسة النفطية',
+  geo: 'بوابة طلاب الجيولوجيا والجيوفيزياء والبتروفيزياء',
+  materials: 'بوابة طلاب المواد والمعادن',
+  environment: 'بوابة طلاب البيئة'
+};
+
+/* ========= أدوات عامة ========= */
+function setStatus(type, text){
+  const el = document.getElementById('syncStatus');
+  const tx = document.getElementById('syncText');
+  if(!el || !tx) return;
+  el.className = 'status ' + type;
+  tx.textContent = text;
+  const icon = type === 'ok' ? 'check-circle' : type === 'err' ? 'exclamation-circle' : 'cloud';
+  el.innerHTML = `<i class="fas fa-${icon}"></i><span id="syncText">${text}</span>`;
+}
+
+function getDeptName(d){ return deptNames[d] || 'القسم'; }
+
+function enterDept(dept){
+  currentDept = dept;
+  localStorage.setItem('dept', dept);
+  document.getElementById('selectPage').classList.add('hidden');
+  document.getElementById('platformPage').classList.remove('hidden');
+  document.getElementById('deptTitle').textContent = getDeptName(dept);
+  document.getElementById('deptSub').textContent = deptSubs[dept] || '';
+  document.getElementById('adminSeriesControls').classList.toggle('hidden', !isAdmin);
+  
+  const deptHeaderName = document.getElementById('deptName');
+  if(deptHeaderName) deptHeaderName.textContent = getDeptName(dept);
+
+  updateViews();
+  loadAll();
+}
+
+function backToSelect(){
+  document.getElementById('platformPage').classList.add('hidden');
+  document.getElementById('selectPage').classList.remove('hidden');
+  currentDept = null;
+  const deptHeaderName = document.getElementById('deptName');
+  if(deptHeaderName) deptHeaderName.textContent = 'جاري التحميل...';
+}
+
+/* ========= الأدمن ========= */
+function toggleAdminPanel(){
+  const panel = document.getElementById('adminPanel');
+  panel.classList.toggle('active');
+}
+
+function loginAdmin(){
+  openModal('loginModal');
+}
+
+function doLogin(){
+  const pass = document.getElementById('adminPass').value.trim();
+  const err = document.getElementById('loginError');
+
+  if(pass === ADMIN_PASS){
+    isAdmin = true;
+    localStorage.setItem('adminLogged','yes');
+    err.style.display = 'none';
+    closeModal('loginModal');
+    document.getElementById('adminSeriesControls').classList.remove('hidden');
+    render();
+    alert('تم دخول المشرف');
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+function logoutAdmin(){
+  isAdmin = false;
+  localStorage.removeItem('adminLogged');
+  document.getElementById('adminSeriesControls').classList.add('hidden');
+  render();
+  alert('تم الخروج');
+}
+
+/* ========= المودالات ========= */
+function openModal(id){ document.getElementById(id).classList.add('active'); }
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+
+function openCourseModal(){
+  document.getElementById('courseModalTitle').textContent = 'إضافة مادة';
+  document.getElementById('editCourseId').value = '';
+  document.getElementById('cNameAr').value = '';
+  document.getElementById('cNameEn').value = '';
+  document.getElementById('cCode').value = '';
+  document.getElementById('cLevel').selectedIndex = 0;
+  openModal('courseModal');
+}
+
+function editCourse(id){
+  const c = courses.find(x => String(x.id) === String(id));
+  if(!c) return;
+  document.getElementById('courseModalTitle').textContent = 'تعديل مادة';
+  document.getElementById('editCourseId').value = c.id;
+  document.getElementById('cNameAr').value = c.name_ar || c.nameAr || '';
+  document.getElementById('cNameEn').value = c.name_en || c.nameEn || '';
+  document.getElementById('cCode').value = c.code || '';
+  document.getElementById('cLevel').value = c.level || 'المستوى الأول';
+  openModal('courseModal');
+}
+
+function openFileModal(courseId){
+  document.getElementById('fileCourseId').value = courseId;
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fDesc').value = '';
+  document.getElementById('fLink').value = '';
+  document.getElementById('fileName').textContent = 'لم يتم اختيار ملف';
+  selectedFile = null;
+  setFileType('pdf');
+  openModal('fileModal');
+}
+
+function openSeriesModal(){
+  document.getElementById('seriesInput').value = '';
+  document.getElementById('seriesFileName').textContent = 'الحد الأقصى 10 ميجابايت';
+  openModal('seriesModal');
+}
+
+function openManageModal(){
+  renderManage();
+  openModal('manageModal');
+}
+
+/* ========= ملفات ========= */
+function setFileType(type){
+  fileType = type;
+  document.getElementById('tabPdf').classList.toggle('active', type === 'pdf');
+  document.getElementById('tabImage').classList.toggle('active', type === 'image');
+  document.getElementById('tabLink').classList.toggle('active', type === 'link');
+  document.getElementById('uploadSection').classList.toggle('hidden', type === 'link');
+  document.getElementById('linkSection').classList.toggle('hidden', type !== 'link');
+}
+
+function onFileSelect(input){
+  selectedFile = input.files && input.files[0] ? input.files[0] : null;
+  document.getElementById('fileName').textContent = selectedFile ? selectedFile.name : 'لم يتم اختيار ملف';
+}
+
+function onSeriesSelect(input){
+  const file = input.files && input.files[0] ? input.files[0] : null;
+  if(!file) return;
+  if(file.type !== 'application/pdf'){
+    alert('اختر ملف PDF فقط');
+    input.value = '';
+    return;
+  }
+  if(file.size > 10 * 1024 * 1024){
+    alert('الملف أكبر من 10 ميجابايت');
+    input.value = '';
+    return;
+  }
+  uploadSeries(file);
+}
+
+async function uploadToStorage(file, folder){
+  if(!supabaseClient) throw new Error('Supabase غير متصل');
+  const fileName = `${Date.now()}_${file.name}`;
+  const path = `${folder}/${fileName}`;
+  const { error: upErr } = await supabaseClient.storage.from('pdfs').upload(path, file);
+  if(upErr) throw upErr;
+  const { data } = supabaseClient.storage.from('pdfs').getPublicUrl(path);
+  return { url: data.publicUrl, path };
+}
+
+async function uploadSeries(file){
+  try{
+    setStatus('sync', 'جاري رفع السلسلة...');
+    const upload = await uploadToStorage(file, `series/${currentDept}`);
+    const payload = {
+      department: currentDept,
+      name: file.name,
+      url: upload.url,
+      storage_path: upload.path,
+      date: new Date().toISOString()
+    };
+    const { error } = await supabaseClient.from('series').upsert(payload);
+    if(error) throw error;
+    seriesFile = payload;
+    setStatus('ok', 'تم رفع السلسلة');
+    closeModal('seriesModal');
+    render();
+  }catch(err){
+    console.error(err);
+    alert('فشل رفع السلسلة: ' + err.message);
+    setStatus('err', 'فشل رفع السلسلة');
+  }
+}
+
+async function saveCourse(){
+  const editId = document.getElementById('editCourseId').value;
+  const name_ar = document.getElementById('cNameAr').value.trim();
+  const name_en = document.getElementById('cNameEn').value.trim();
+  const code = document.getElementById('cCode').value.trim();
+  const level = document.getElementById('cLevel').value;
+
+  if(!name_ar || !code){
+    alert('أدخل اسم المادة والكود');
+    return;
+  }
+
+  try{
+    setStatus('sync', 'جاري الحفظ...');
+    if(editId){
+      const { error } = await supabaseClient.from('courses').update({
+        name_ar, name_en, code, level
+      }).eq('id', editId);
+      if(error) throw error;
+    }else{
+      const newCourse = {
+        id: Date.now(),
+        department: currentDept,
+        name_ar,
+        name_en,
+        code,
+        level,
+        files: []
+      };
+      const { error } = await supabaseClient.from('courses').insert([newCourse]);
+      if(error) throw error;
+    }
+    closeModal('courseModal');
+    await loadAll();
+    setStatus('ok', 'تم الحفظ');
+  }catch(err){
+    console.error(err);
+    alert('فشل الحفظ: ' + err.message);
+    setStatus('err', 'فشل الحفظ');
+  }
+}
+
+function onAddFileClick(courseId){ openFileModal(courseId); }
+
+async function saveFile(){
+  const courseId = document.getElementById('fileCourseId').value;
+  const title = document.getElementById('fTitle').value.trim();
+  const desc = document.getElementById('fDesc').value.trim();
+  const link = document.getElementById('fLink').value.trim();
+
+  if(!title){
+    alert('أدخل عنوان المحتوى');
+    return;
+  }
+
+  const course = courses.find(x => String(x.id) === String(courseId));
+  if(!course) return;
+
+  let fileObj = {
+    id: Date.now(),
+    title,
+    type: fileType,
+    desc,
+    url: '',
+    storagePath: ''
+  };
+
+  try{
+    setStatus('sync', 'جاري الحفظ...');
+    if(fileType === 'link'){
+      if(!link){
+        alert('أدخل الرابط');
+        return;
+      }
+      fileObj.url = link;
+    }else{
+      if(!selectedFile){
+        alert('اختر ملفاً أولاً');
+        return;
+      }
+      const upload = await uploadToStorage(selectedFile, `courses/${currentDept}/${courseId}`);
+      fileObj.url = upload.url;
+      fileObj.storagePath = upload.path;
+    }
+
+    const newFiles = Array.isArray(course.files) ? [...course.files, fileObj] : [fileObj];
+    const { error } = await supabaseClient.from('courses').update({ files: newFiles }).eq('id', courseId);
+    if(error) throw error;
+
+    closeModal('fileModal');
+    await loadAll();
+    setStatus('ok', 'تم الحفظ');
+  }catch(err){
+    console.error(err);
+    alert('فشل إضافة المحتوى: ' + err.message);
+    setStatus('err', 'فشل الحفظ');
+  }
+}
+
+async function deleteFile(courseId, fileId){
+  if(!confirm('حذف الملف؟')) return;
+  try{
+    const course = courses.find(x => String(x.id) === String(courseId));
+    if(!course) return;
+
+    const file = (course.files || []).find(f => String(f.id) === String(fileId));
+    if(file && file.storagePath && supabaseClient){
+      await supabaseClient.storage.from('pdfs').remove([file.storagePath]);
+    }
+
+    const newFiles = (course.files || []).filter(f => String(f.id) !== String(fileId));
+    const { error } = await supabaseClient.from('courses').update({ files: newFiles }).eq('id', courseId);
+    if(error) throw error;
+
+    await loadAll();
+  }catch(err){
+    alert('فشل الحذف: ' + err.message);
+  }
+}
+
+async function deleteCourse(id){
+  if(!confirm('حذف المادة بالكامل؟')) return;
+  try{
+    const course = courses.find(x => String(x.id) === String(id));
+    if(course && Array.isArray(course.files) && supabaseClient){
+      for(const f of course.files){
+        if(f.storagePath){
+          await supabaseClient.storage.from('pdfs').remove([f.storagePath]);
+        }
+      }
+    }
+    const { error } = await supabaseClient.from('courses').delete().eq('id', id);
+    if(error) throw error;
+    await loadAll();
+  }catch(err){
+    alert('فشل حذف المادة: ' + err.message);
+  }
+}
+
+function openFile(url){
+  window.open(url, '_blank');
+}
+
+/* ========= التحميل والعرض ========= */
+async function loadAll(){
+  setStatus('sync', 'جاري التحميل...');
+  try{
+    if(!currentDept) return;
+
+    let coursesData = null;
+    let coursesError = null;
+    if(supabaseClient){
+      const res = await supabaseClient
+        .from('courses')
+        .select('*')
+        .eq('department', currentDept)
+        .order('id', { ascending: true });
+      coursesData = res.data;
+      coursesError = res.error;
+    }
+    if(coursesError) throw coursesError;
+
+    if(coursesData && coursesData.length){
+      courses = coursesData;
+    } else {
+      courses = (fallbackData[currentDept] || []).map(x => ({ ...x }));
+    }
+
+    seriesFile = null;
+    if(supabaseClient){
+      const res2 = await supabaseClient
+        .from('series')
+        .select('*')
+        .eq('department', currentDept)
+        .limit(1);
+      if(res2.data && res2.data.length) seriesFile = res2.data[0];
+    }
+
+    render();
+    updateStats();
+    setStatus('ok', 'متزامن');
+  }catch(err){
+    console.error(err);
+    courses = (fallbackData[currentDept] || []).map(x => ({ ...x }));
+    seriesFile = null;
+    render();
+    updateStats();
+    setStatus('err', 'وضع احتياطي');
+  }
+}
+
+function render(){
+  renderSeries();
+  renderCourses();
+}
+
+function renderSeries(){
+  const badge = document.getElementById('seriesBadge');
+  const box = document.getElementById('seriesBox');
+  const content = document.getElementById('seriesContent');
+
+  if(seriesFile && seriesFile.url){
+    badge.textContent = 'متوفر';
+    badge.className = 'badge ok';
+    box.classList.add('has');
+    content.innerHTML = `
+      <div style="font-weight:800;font-size:18px">${seriesFile.name}</div>
+      <div style="color:#555;margin-top:6px;font-size:13px">تاريخ الرفع: ${seriesFile.date ? new Date(seriesFile.date).toLocaleDateString('ar-SA') : '—'}</div>
+      <div style="margin-top:12px">
+        <button class="btn btn-green" onclick="openFile('${seriesFile.url}')"><i class="fas fa-eye"></i> فتح الملف</button>
+      </div>
+    `;
+    document.getElementById('statSeries').textContent = '1';
+  }else{
+    badge.textContent = 'غير متوفر';
+    badge.className = 'badge no';
+    box.classList.remove('has');
+    content.innerHTML = 'لا يوجد ملف سلسلة بعد';
+    document.getElementById('statSeries').textContent = '0';
+  }
+}
+
+function renderCourses(){
+  const grid = document.getElementById('coursesGrid');
+  if(!grid) return;
+  grid.innerHTML = '';
+
+  if(courses.length === 0){
+    grid.innerHTML = '<div style="text-align:center;grid-column:1/-1;padding:40px;color:#666;">لا توجد مواد مضافة بعد</div>';
+    return;
+  }
+
+  courses.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'course-card';
+    const files = Array.isArray(c.files) ? c.files : [];
+    
+    let filesHtml = files.map(f => `
+      <div class="file-item">
+        <div class="meta">
+          <strong>${f.title}</strong>
+          <small>${f.type === 'pdf' ? 'PDF' : f.type === 'image' ? 'صورة' : 'رابط'} ${f.desc ? ' • ' + f.desc : ''}</small>
+        </div>
+        <div style="display:flex;gap:5px;">
+           <button class="mini-btn open" onclick="openFile('${f.url}')"><i class="fas fa-external-link-alt"></i></button>
+           ${isAdmin ? `<button class="mini-btn del" onclick="deleteFile('${c.id}', '${f.id}')"><i class="fas fa-trash"></i></button>` : ''}
+        </div>
+      </div>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="course-head">
+        <h4>${c.name_ar}</h4>
+        <p>${c.name_en} | ${c.code} | ${c.level}</p>
+      </div>
+      <div class="course-body">
+        ${filesHtml || '<p style="text-align:center;font-size:13px;color:#999;margin:10px 0;">لا توجد ملفات</p>'}
+        ${isAdmin ? `<button class="mini-btn add" onclick="onAddFileClick('${c.id}')"><i class="fas fa-plus"></i> إضافة ملف</button>` : ''}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderManage(){
+  const container = document.getElementById('manageContent');
+  if(!container) return;
+  container.innerHTML = courses.map(c => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #eee;">
+      <div>
+        <strong>${c.name_ar}</strong> (${c.code})
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-purple" style="padding:6px 10px;font-size:12px" onclick="editCourse('${c.id}')">تعديل</button>
+        <button class="btn btn-red" style="padding:6px 10px;font-size:12px" onclick="deleteCourse('${c.id}')">حذف</button>
+      </div>
+    </div>
+  `).join('') || 'لا توجد مواد لإدارتها';
+}
+
+function updateStats(){
+  document.getElementById('statCourses').textContent = courses.length;
+  let fileCount = 0;
+  courses.forEach(c => { if(Array.isArray(c.files)) fileCount += c.files.length; });
+  document.getElementById('statFiles').textContent = fileCount;
+}
+
+async function updateViews(){
+  try{
+    if(!supabaseClient) return;
+    const { data } = await supabaseClient.from('stats').select('views').eq('department', currentDept).single();
+    let newCount = (data ? data.views : 0) + 1;
+    await supabaseClient.from('stats').upsert({ department: currentDept, views: newCount });
+    document.getElementById('statViews').textContent = newCount;
+  }catch(e){
+    console.warn('Views error:', e);
+  }
+}
+
+window.onload = () => {
+  const savedDept = localStorage.getItem('dept');
+  if(savedDept && deptNames[savedDept]){
+    enterDept(savedDept);
+  }
+};
+</script>
+</body>
+</html>
